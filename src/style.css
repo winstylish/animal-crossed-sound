@@ -27,8 +27,11 @@ p { margin: 0; }
 #permission { margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; background: #ffe3cc; }
 #permission button { margin-top: 8px; padding: 7px 12px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font: inherit; cursor: pointer; }
 
-fieldset { margin: 0 0 16px; padding: 0; border: 0; }
-#voices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+nav { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid #eadfc6; }
+nav button { padding: 8px 16px; margin-bottom: -2px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+nav button[aria-pressed=true] { border-color: var(--edge); color: var(--ink); }
+
+#voices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
 #voices label { position: relative; padding: 9px 12px; border: 2px solid #eadfc6; border-radius: 12px; background: var(--card); cursor: pointer; }
 #voices label:has(:checked) { border-color: var(--edge); background: #fff0cf; }
 #voices input { position: absolute; opacity: 0; }
@@ -36,16 +39,35 @@ fieldset { margin: 0 0 16px; padding: 0; border: 0; }
 #voices small { color: var(--soft); font-size: 13px; }
 
 .slider { display: grid; grid-template-columns: 104px 1fr; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
-footer input { accent-color: var(--edge); }
+.check input { accent-color: var(--edge); }
 input[type=range] { appearance: none; height: 8px; margin: 8px 0; border-radius: 4px; background: #eadfc6; cursor: pointer; }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--edge); }
 
-#keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px 6px; margin-bottom: 20px; }
-#keys button { height: 36px; border: 0; border-radius: 9px; background: var(--cap); box-shadow: 0 4px 0 var(--edge); color: var(--ink); font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
-#keys button:active, #keys button.down { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0; }
+.check { display: block; font-size: 14px; }
+.row .check { display: inline; }
+.note { margin-top: 10px; font-size: 13px; color: var(--soft); }
+.action { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.action:disabled { opacity: .5; cursor: default; }
+.plain { padding: 6px 2px; border: 0; background: none; color: #a34e14; font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
 
-footer { font-size: 13px; color: var(--soft); }
-footer label { display: block; margin-bottom: 8px; color: var(--ink); font-size: 14px; }
+#board div { display: flex; justify-content: center; gap: 6px; margin-bottom: 11px; }
+#board button { min-width: 39px; height: 36px; padding: 0 9px; border: 0; border-radius: 9px; background: var(--cap); box-shadow: 0 4px 0 var(--edge); color: var(--ink); font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+#board button[data-group=numbers] { background: #a9dcc3; box-shadow: 0 4px 0 #3f8f6b; }
+#board button[data-group=symbols] { background: #cdd3f5; box-shadow: 0 4px 0 #5a6fd6; }
+#board button[data-group=editing] { background: #f7c4b4; box-shadow: 0 4px 0 #c9614a; }
+#board button[data-key=Space] { width: 220px; }
+#board button.changed { text-decoration: underline 2px; text-underline-offset: 3px; }
+#board button[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; }
+#board button:active, #board button.down { transform: translateY(3px); box-shadow: none; }
+
+#editor { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 14px; border-radius: 12px; background: var(--card); }
+#editing { min-width: 110px; }
+select { flex: 1; padding: 7px 8px; border: 2px solid #eadfc6; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+
+#apps { max-height: 250px; margin: 12px 0; padding: 0; overflow-y: auto; list-style: none; }
+#apps li { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 5px 14px; border-radius: 10px; background: var(--card); }
+
 kbd { font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--ink); }
 :focus-visible, .switch input:focus-visible + span, #voices label:has(:focus-visible) { outline: 3px solid #5a6fd6; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

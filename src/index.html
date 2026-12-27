@@ -21,24 +21,54 @@
     <button id="open-permission">Open Accessibility settings</button>
   </section>
 
-  <fieldset>
-    <legend>Voice</legend>
-    <div id="voices"></div>
-  </fieldset>
+  <nav>
+    <button data-page="voice" aria-pressed="true">Voice</button>
+    <button data-page="keyboard" aria-pressed="false">Keys</button>
+    <button data-page="apps" aria-pressed="false">Apps</button>
+  </nav>
 
-  <label class="slider">Volume <input id="volume" type="range" min="0" max="1" step="0.01"></label>
-  <label class="slider">Pitch wobble <input id="variation" type="range" min="0" max="1" step="0.01"></label>
+  <main>
+    <section id="page-voice">
+      <div id="voices" role="group" aria-label="Voice"></div>
+      <label class="slider">Volume <input id="volume" type="range" min="0" max="1" step="0.01"></label>
+      <label class="slider">Pitch <input id="pitch" type="range" min="-1" max="1" step="0.05"></label>
+      <label class="slider">Tone <input id="tone" type="range" min="-1" max="1" step="0.05"></label>
+      <label class="slider">Pitch wobble <input id="variation" type="range" min="0" max="1" step="0.01"></label>
+      <div class="row">
+        <button id="hear" class="action">Hear a sample</button>
+        <button id="reset-shape" class="plain">Reset pitch and tone</button>
+      </div>
+      <label class="check"><input id="login" type="checkbox"> Start when I sign in</label>
+      <p class="note">Mute any time with <kbd id="shortcut"></kbd>. Each key has its own sound, so mute before typing passwords near other people or on a call. What you type is never saved or sent.</p>
+    </section>
 
-  <section>
-    <h2>Click a letter to hear it</h2>
-    <div id="keys"></div>
-  </section>
+    <section id="page-keyboard" hidden>
+      <div id="board"></div>
+      <div id="editor">
+        <strong id="editing"></strong>
+        <select id="sound" aria-label="Sound for this key"></select>
+        <button id="reset-key" class="plain">Reset this key</button>
+        <button id="reset-keys" class="plain">Reset all</button>
+      </div>
+      <div class="row" id="groups">
+        <label class="check"><input id="group-letters" type="checkbox"> Letters</label>
+        <label class="check"><input id="group-numbers" type="checkbox"> Numbers</label>
+        <label class="check"><input id="group-symbols" type="checkbox"> Symbols</label>
+        <label class="check"><input id="group-editing" type="checkbox"> Space, Enter, Tab, Backspace</label>
+      </div>
+      <p class="note">Click a key to hear it and choose its sound.</p>
+    </section>
 
-  <footer>
-    <label><input id="login" type="checkbox"> Start when I sign in</label>
-    <p>Mute any time with <kbd id="shortcut"></kbd>. Each letter has its own sound, so mute before typing passwords near other people or on a call. What you type is never saved or sent.</p>
-  </footer>
+    <section id="page-apps" hidden>
+      <label class="check"><input id="only-apps" type="checkbox"> Only make sounds in the apps listed here</label>
+      <ul id="apps"></ul>
+      <p id="no-apps" class="note">No apps yet. Click into the app you want, then come back here to add it.</p>
+      <button id="add-app" class="action"></button>
+      <p class="note">Chatterkeys checks only the name of the app in front, never window titles or contents. The list stays on this computer.</p>
+    </section>
+  </main>
   <script src="synth.js"></script>
+  <script src="sounds.js"></script>
   <script src="melody.js"></script>
   <script src="renderer.js"></script>
 </body>
