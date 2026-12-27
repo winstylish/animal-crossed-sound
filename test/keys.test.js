@@ -6,7 +6,7 @@ const { createKeyFilter } = require('../src/keys.js');
 function setup() {
   const heard = [];
   let time = 0;
-  const filter = createKeyFilter(UiohookKey, (l) => heard.push(l), () => time);
+  const filter = createKeyFilter(UiohookKey, (l, { repeat }) => repeat || heard.push(l), undefined, () => time);
   return { heard, filter, wait: (ms) => { time += ms; } };
 }
 
@@ -45,4 +45,15 @@ test('shift picks the symbol, but letters stay the same', () => {
   const { heard, filter } = setup();
   for (const k of ['1', 'Slash', 'A']) filter.down({ keycode: UiohookKey[k], shiftKey: true });
   assert.deepEqual(heard, ['!', '?', 'a']);
+});
+
+test('capitals, repeats and releases are reported', () => {
+  const events = [];
+  const filter = createKeyFilter(UiohookKey, (k, info) => events.push([k, info.capital, info.repeat]), (k) => events.push(['up', k]));
+  filter.down({ keycode: UiohookKey.A, shiftKey: true });
+  filter.down({ keycode: UiohookKey.A, shiftKey: true });
+  filter.up({ keycode: UiohookKey.A });
+  filter.down({ keycode: UiohookKey[1], shiftKey: true });
+  filter.up({ keycode: UiohookKey[1] });
+  assert.deepEqual(events, [['a', true, false], ['a', true, true], ['up', 'a'], ['!', false, false], ['up', '!']]);
 });

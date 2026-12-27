@@ -8,7 +8,6 @@ const { groupOf } = require('./sounds.js');
 const { VOICES } = require('./synth.js');
 
 const isMac = process.platform === 'darwin';
-const TOGGLE = 'CommandOrControl+Alt+B';
 let win;
 let tray;
 let settings;
@@ -17,13 +16,14 @@ let quitting = false;
 let listening = false;
 let listenError = '';
 let permissionTimer;
+let shortcutError = '';
 let activeApp;
 let lastApp = ''; // last app in front other than this one; kept in memory only
 
 const send = (channel, value) => {
   if (win && !win.isDestroyed()) win.webContents.send(channel, value);
 };
-const state = () => ({ settings, listening, listenError, isMac, lastApp, startAtLogin: app.getLoginItemSettings().openAtLogin });
+const state = () => ({ settings, listening, listenError, isMac, lastApp, shortcutError, startAtLogin: app.getLoginItemSettings().openAtLogin });
 
 function update(change) {
   settings = store.clean(change, settings);
@@ -45,8 +45,29 @@ function watchApps() {
 }
 
 function isAllowedHere() {
-  if (!settings.onlyApps || BrowserWindow.getFocusedWindow()) return true;
-  return settings.apps.includes(activeApp.current());
+  if (settings.appMode === 'all' || BrowserWindow.getFocusedWindow()) return true;
+  return settings.apps.includes(activeApp.current()) === (settings.appMode === 'only');
+}
+
+function useShortcut(shortcut) {
+  const old = settings.shortcut;
+  const toggle = () => update({ enabled: !settings.enabled });
+  const register = (keys) => {
+    try {
+      return globalShortcut.register(keys, toggle);
+    } catch {
+      return false;
+    }
+  };
+  globalShortcut.unregisterAll();
+  if (store.isShortcut(shortcut) && register(shortcut)) {
+    shortcutError = '';
+    update({ shortcut });
+  } else {
+    if (shortcut !== old) register(old);
+    shortcutError = 'That shortcut is taken or not allowed. Try another.';
+    send('state', state());
+  }
 }
 
 function startListening() {
@@ -75,7 +96,7 @@ function showWindow() {
 function drawTray() {
   tray.setToolTip(settings.enabled ? 'Chatterkeys is on' : 'Chatterkeys is muted');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Make sounds', type: 'checkbox', checked: settings.enabled, accelerator: TOGGLE, registerAccelerator: false, click: () => update({ enabled: !settings.enabled }) },
+    { label: 'Make sounds', type: 'checkbox', checked: settings.enabled, accelerator: settings.shortcut, registerAccelerator: false, click: () => update({ enabled: !settings.enabled }) },
     {
       label: 'Voice',
       submenu: Object.entries(VOICES).map(([id, v]) => ({
@@ -91,7 +112,7 @@ function drawTray() {
 function createWindow() {
   win = new BrowserWindow({
     width: 660,
-    height: isMac ? 720 : 630, // Mac needs room for the permission message
+    height: isMac ? 740 : 650, // Mac needs room for the permission message
     useContentSize: true,
     resizable: false,
     maximizable: false,
@@ -134,6 +155,7 @@ if (!app.requestSingleInstanceLock()) {
 
     ipcMain.handle('get-state', state);
     ipcMain.on('update', (_e, change) => update(change));
+    ipcMain.on('set-shortcut', (_e, shortcut) => useShortcut(shortcut));
     ipcMain.on('start-at-login', (_e, on) => {
       app.setLoginItemSettings({ openAtLogin: on === true, args: ['--hidden'] });
       send('state', state());
@@ -152,12 +174,13 @@ if (!app.requestSingleInstanceLock()) {
 
     activeApp = createActiveApp();
     setInterval(watchApps, 700);
-    const filter = createKeyFilter(UiohookKey, (key) => {
-      if (settings.enabled && settings.groups[groupOf(key)] && isAllowedHere()) send('key', key);
-    });
+    const filter = createKeyFilter(UiohookKey, (key, info) => {
+      if (info.repeat && !settings.repeat) return;
+      if (settings.enabled && settings.groups[groupOf(key)] && isAllowedHere()) send('key', { key, ...info });
+    }, (key) => send('release', key));
     uIOhook.on('keydown', filter.down);
     uIOhook.on('keyup', filter.up);
     startListening();
-    globalShortcut.register(TOGGLE, () => update({ enabled: !settings.enabled }));
+    useShortcut(settings.shortcut);
   });
 }

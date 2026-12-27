@@ -19,3 +19,13 @@ test('bad key sounds and apps are dropped', () => {
   assert.equal(s.groups.numbers, false);
   assert.equal(s.groups.letters, true);
 });
+
+test('shortcuts, saved voices and old app settings are checked', () => {
+  const s = clean({ shortcut: 'B', onlyApps: true, transpose: 40, presets: [{ name: ' Tiny ', voice: 'pip', pitch: 9 }, { name: '' }, 4] });
+  assert.equal(s.shortcut, DEFAULTS.shortcut);
+  assert.equal(s.appMode, 'only');
+  assert.equal(s.transpose, 0);
+  assert.deepEqual(s.presets, [{ name: 'Tiny', voice: 'pip', pitch: 0, tone: 0, ending: 0, variation: 0.4 }]);
+  assert.equal(clean({ shortcut: 'Shift+B' }).shortcut, DEFAULTS.shortcut);
+  assert.equal(clean({ shortcut: 'Control+Shift+F9' }).shortcut, 'Control+Shift+F9');
+});
