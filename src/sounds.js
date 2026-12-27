@@ -101,19 +101,48 @@
     return level(out, 0.15);
   }
 
-  /** A soft music-box pluck. */
-  function renderNote(note, rate = 44100) {
-    const freq = 440 * 2 ** ((note - 69) / 12);
-    const len = 0.55;
-    const out = new Float32Array(Math.ceil(len * rate));
-    for (let i = 0; i < out.length; i++) {
+  // Plucked instruments fade by themselves. Sustained ones loop until the key is released.
+  // partials: [multiple of the note, loudness, fade speed]
+  const INSTRUMENTS = {
+    musicbox: { label: 'Music box', len: 0.55, partials: [[1, 1, 5], [3, 0.35, 14], [5.4, 0.15, 30]] },
+    strings: { label: 'Plucked string', len: 1.1, partials: [[1, 1, 3], [2, 0.6, 5], [3, 0.4, 7], [4, 0.25, 10], [5, 0.15, 14]] },
+    organ: { label: 'Toy organ', sustain: true, partials: [[1, 1], [2, 0.7], [3, 0.25], [4, 0.35], [8, 0.12]] },
+    flute: { label: 'Flute', sustain: true, vibrato: 0.12, partials: [[1, 1], [2, 0.12], [3, 0.05]] },
+    fuzzy: { label: 'Fuzzy synth', sustain: true, partials: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, 0.8 / n]) },
+    choir: { label: 'Little choir', sustain: true, vibrato: 0.18, formants: [850, 1350, 2900] },
+  };
+
+  // A choir's partials are louder near the formants of an "ah".
+  function choirPartials(freq, formants) {
+    const list = [];
+    for (let n = 1; n <= 16 && n * freq < 4000; n++) {
+      const near = formants.reduce((sum, f, k) => sum + Math.exp(-(((n * freq - f) / 260) ** 2)) / (k + 1), 0);
+      list.push([n, (0.18 + near) / Math.sqrt(n)]);
+    }
+    return list;
+  }
+
+  function renderNote(note, rate = 44100, instrumentId = 'musicbox') {
+    const inst = Object.hasOwn(INSTRUMENTS, instrumentId) ? INSTRUMENTS[instrumentId] : INSTRUMENTS.musicbox;
+    const wanted = 440 * 2 ** ((note - 69) / 12);
+    // Sustained notes hold a whole number of cycles, so they loop without a click.
+    const cycles = Math.round(wanted);
+    const size = inst.sustain ? Math.round((cycles / wanted) * rate) : Math.ceil(inst.len * rate);
+    const freq = inst.sustain ? (cycles * rate) / size : wanted;
+    const partials = inst.formants ? choirPartials(freq, inst.formants) : inst.partials;
+    const out = new Float32Array(size);
+    for (let i = 0; i < size; i++) {
       const t = i / rate;
-      const w = 2 * Math.PI * freq * t;
-      out[i] = (Math.sin(w) * Math.exp(-5 * t) + 0.35 * Math.sin(3 * w) * Math.exp(-14 * t)
-        + 0.15 * Math.sin(5.4 * w) * Math.exp(-30 * t)) * Math.min(1, t / 0.002) * (1 - t / len);
+      const sway = inst.vibrato ? inst.vibrato * Math.sin((2 * Math.PI * 5 * i) / size) * (freq / 200) : 0;
+      const w = 2 * Math.PI * freq * t + sway;
+      let x = 0;
+      for (const [n, loud, fadeSpeed = 0] of partials) {
+        if (n * freq < rate * 0.45) x += loud * Math.sin(n * w) * Math.exp(-fadeSpeed * t);
+      }
+      out[i] = inst.sustain ? x : x * Math.min(1, t / 0.002) * (1 - t / inst.len);
     }
     return level(out, 0.14);
   }
 
-  return { DEFAULTS, FX, LOW_NOTE, HIGH_NOTE, noteLabel, isKey, isSound, groupOf, renderFx, renderNote };
+  return { DEFAULTS, FX, INSTRUMENTS, LOW_NOTE, HIGH_NOTE, noteLabel, isKey, isSound, groupOf, renderFx, renderNote };
 });

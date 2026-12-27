@@ -25,3 +25,16 @@ test('unknown sounds are refused', () => {
     assert.equal(S.isSound(id), false, String(id));
   }
 });
+
+test('every instrument is clean, and sustained notes loop smoothly', () => {
+  for (const [id, inst] of Object.entries(S.INSTRUMENTS)) {
+    for (let n = S.LOW_NOTE - 12; n <= S.HIGH_NOTE + 12; n++) {
+      const s = S.renderNote(n, 48000, id);
+      check(`${id} ${n}`, inst.sustain ? s.subarray(0, 1).length && Float32Array.of(0, ...s.subarray(1, 4000), 0) : s);
+      if (!inst.sustain) continue;
+      let step = 0;
+      for (let i = 1; i < s.length; i++) step = Math.max(step, Math.abs(s[i] - s[i - 1]));
+      assert.ok(Math.abs(s[0] - s[s.length - 1]) <= step * 1.05, `${id} ${n} clicks when looping`);
+    }
+  }
+});
