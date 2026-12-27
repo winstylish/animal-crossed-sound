@@ -1,7 +1,144 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, Menu, Tray, globalShortcut, ipcMain, nativeImage, shell, systemPreferences } = require('electron');
 const path = require('node:path');
+const { uIOhook, UiohookKey } = require('uiohook-napi');
+const { createLetterFilter } = require('./keys.js');
+const store = require('./settings.js');
+const { VOICES } = require('./synth.js');
 
-app.whenReady().then(() => {
-  const win = new BrowserWindow({ width: 440, height: 640, autoHideMenuBar: true });
+const isMac = process.platform === 'darwin';
+const TOGGLE = 'CommandOrControl+Alt+B';
+let win;
+let tray;
+let settings;
+let settingsFile;
+let quitting = false;
+let listening = false;
+let listenError = '';
+let permissionTimer;
+
+const send = (channel, value) => {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, value);
+};
+const state = () => ({ settings, listening, listenError, isMac, startAtLogin: app.getLoginItemSettings().openAtLogin });
+
+function update(change) {
+  settings = store.clean(change, settings);
+  try {
+    store.save(settingsFile, settings);
+  } catch (err) {
+    console.error('Could not save settings:', err.message);
+  }
+  drawTray();
+  send('state', state());
+}
+
+function startListening() {
+  if (listening) return;
+  // macOS only delivers keys to apps allowed under Privacy & Security > Accessibility.
+  if (isMac && !systemPreferences.isTrustedAccessibilityClient(false)) {
+    permissionTimer ??= setInterval(startListening, 2000);
+    return;
+  }
+  clearInterval(permissionTimer);
+  try {
+    uIOhook.start();
+    listening = true;
+    listenError = '';
+  } catch (err) {
+    listenError = err.message;
+  }
+  send('state', state());
+}
+
+function showWindow() {
+  win.show();
+  win.focus();
+}
+
+function drawTray() {
+  tray.setToolTip(settings.enabled ? 'Chatterkeys is on' : 'Chatterkeys is muted');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Make sounds', type: 'checkbox', checked: settings.enabled, accelerator: TOGGLE, registerAccelerator: false, click: () => update({ enabled: !settings.enabled }) },
+    {
+      label: 'Voice',
+      submenu: Object.entries(VOICES).map(([id, v]) => ({
+        label: v.label, type: 'radio', checked: settings.voice === id, click: () => update({ voice: id }),
+      })),
+    },
+    { type: 'separator' },
+    { label: 'Settings…', click: showWindow },
+    { label: 'Quit', click: () => app.quit() },
+  ]));
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 460,
+    height: 700,
+    useContentSize: true,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    autoHideMenuBar: true,
+    show: false,
+    backgroundColor: '#fff6e0',
+    icon: path.join(__dirname, '../assets/tray@2x.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      backgroundThrottling: false, // this window plays the sounds, even when hidden
+      autoplayPolicy: 'no-user-gesture-required',
+    },
+  });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.on('close', (e) => {
+    if (quitting) return;
+    e.preventDefault();
+    win.hide();
+  });
   win.loadFile(path.join(__dirname, 'index.html'));
-});
+  if (!process.argv.includes('--hidden')) win.once('ready-to-show', showWindow);
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => win && showWindow());
+  app.on('activate', () => win && showWindow());
+  app.on('before-quit', () => { quitting = true; });
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
+    if (listening) uIOhook.stop();
+  });
+
+  app.whenReady().then(() => {
+    settingsFile = path.join(app.getPath('userData'), 'settings.json');
+    settings = store.load(settingsFile);
+
+    ipcMain.handle('get-state', state);
+    ipcMain.on('update', (_e, change) => update(change));
+    ipcMain.on('start-at-login', (_e, on) => {
+      app.setLoginItemSettings({ openAtLogin: on === true, args: ['--hidden'] });
+      send('state', state());
+    });
+    ipcMain.on('open-permission', () => {
+      if (!isMac) return;
+      systemPreferences.isTrustedAccessibilityClient(true); // adds the app to the list
+      shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility');
+    });
+
+    const image = nativeImage.createFromPath(path.join(__dirname, '../assets', isMac ? 'trayTemplate.png' : 'tray.png'));
+    tray = new Tray(image);
+    if (!isMac) tray.on('click', showWindow);
+    drawTray();
+    createWindow();
+
+    const filter = createLetterFilter(UiohookKey, (letter) => {
+      if (settings.enabled) send('letter', letter);
+    });
+    uIOhook.on('keydown', filter.down);
+    uIOhook.on('keyup', filter.up);
+    startListening();
+    globalShortcut.register(TOGGLE, () => update({ enabled: !settings.enabled }));
+  });
+}
