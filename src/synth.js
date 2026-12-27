@@ -109,7 +109,7 @@
     const out = new Float32Array(Math.ceil(total * rate));
     const formants = [resonator(rate), resonator(rate), resonator(rate)];
     const widths = [90, 120, 190];
-    const gains = [1, 0.75, 0.4];
+    const gains = [0.8, 2.2, 1.6]; // strong upper formants keep vowels clear
     const hissFilter = resonator(rate);
     let phase = 0;
     let last = 0;
