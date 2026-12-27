@@ -1,7 +1,7 @@
 {
   "name": "chatterkeys",
   "productName": "Chatterkeys",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Babbles a cute synthesized syllable for every letter you type",
   "author": "winstylish",
   "private": true,

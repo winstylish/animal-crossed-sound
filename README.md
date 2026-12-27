@@ -6,11 +6,14 @@ All sounds are original and synthesized by this project. No game audio is includ
 
 ## Features
 
-- Eight original voices, with pitch, tone and wobble sliders
-- Number keys play musical notes
+- Eight original voices, with pitch, tone, ending and wobble sliders
+- Save your own voices by name
+- Excited capitals, and letters that softly cut off the last one
+- Number keys play notes on six instruments, some of which ring while held
 - Symbols, Space, Enter, Tab and Backspace have their own effects
 - Any key can play any effect, note or letter, or nothing
-- Optional: only make sounds in the apps you choose
+- Choose which apps make sounds, or which stay quiet
+- Shuffle mode plays random letter sounds, so typing cannot be overheard
 
 ## Privacy
 
@@ -28,8 +31,8 @@ On a Mac, also allow Chatterkeys under **System Settings > Privacy & Security > 
 
 ## Use
 
-- Type in any app. Shortcuts and held keys stay quiet.
-- Mute or unmute with Ctrl+Alt+B (Cmd+Option+B on a Mac).
+- Type in any app. Shortcuts stay quiet, and so do held keys unless you turn on repeating.
+- Mute or unmute with Ctrl+Alt+B (Cmd+Option+B on a Mac). You can change this under Options.
 - Closing the window keeps the app running in the tray or menu bar. Quit from that icon.
 - Letters follow the US QWERTY key positions, so other layouts may hear a different letter's sound.
 
