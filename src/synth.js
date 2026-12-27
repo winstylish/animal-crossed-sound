@@ -50,12 +50,17 @@
   };
 
   // pitch: Hz. size: formant scale (bigger = smaller creature). breath: 0..1.
+  // scoop/lift/fall: semitones the pitch slides up into, peaks by and drops at the
+  // end of a syllable. soft: 0..1, how rounded (less buzzy) the voice is.
   const VOICES = {
-    pip: { label: 'Pip', hint: 'tiny and bright', pitch: 410, size: 1.32, length: 0.105, breath: 0.03 },
-    clover: { label: 'Clover', hint: 'warm and friendly', pitch: 300, size: 1.17, length: 0.12, breath: 0.05 },
-    bramble: { label: 'Bramble', hint: 'low and grumbly', pitch: 155, size: 0.95, length: 0.13, breath: 0.09 },
-    fizz: { label: 'Fizz', hint: 'quick and airy', pitch: 350, size: 1.25, length: 0.085, breath: 0.2 },
+    pip: { label: 'Pip', hint: 'tiny and excitable', pitch: 470, size: 1.36, length: 0.1, breath: 0.04, scoop: 4, lift: 3, fall: 1.5, soft: 0.45 },
+    clover: { label: 'Clover', hint: 'sweet and friendly', pitch: 345, size: 1.22, length: 0.115, breath: 0.06, scoop: 3, lift: 2.2, fall: 2.5, soft: 0.6 },
+    bramble: { label: 'Bramble', hint: 'gruff but cuddly', pitch: 185, size: 1.02, length: 0.125, breath: 0.1, scoop: 2, lift: 2.5, fall: 4, soft: 0.35 },
+    fizz: { label: 'Fizz', hint: 'giggly and airy', pitch: 400, size: 1.28, length: 0.088, breath: 0.16, scoop: 1.5, lift: 4, fall: -1.5, soft: 0.55 },
   };
+
+  // Small fixed pitch steps, in semitones, so words come out as little tunes.
+  const TUNE = [0, 2, -1, 1, 3, -2, 0, 2, 3, -1, 1, 0, -2, -1, 2, 1, -2, 0, 2, 1, 3, -1, -2, 1, 2, 0];
 
   function rng(seed) {
     let s = seed >>> 0;
@@ -108,12 +113,18 @@
     const hissFilter = resonator(rate);
     let phase = 0;
     let last = 0;
+    let tone = 0;
+    const step = TUNE[key.charCodeAt(0) - 97];
 
     for (let i = 0; i < out.length; i++) {
       const t = i / rate;
       const v = (t - vowelAt) / voice.length; // <0 during the consonant
       const p = Math.max(0, v);
-      const f0 = voice.pitch * (1 + 0.1 * Math.sin(Math.PI * Math.min(1, p * 1.2)) - 0.08 * p);
+      const bend = step
+        - voice.scoop * (1 - smooth(p / 0.3))
+        + voice.lift * Math.sin(Math.PI * Math.min(1, p))
+        - voice.fall * smooth((p - 0.45) / 0.55);
+      const f0 = voice.pitch * 2 ** (bend / 12);
       phase = (phase + f0 / rate) % 1;
 
       // Rounded glottal pulse, differentiated for brightness.
@@ -124,7 +135,10 @@
       const voicedLevel = v < 0
         ? onset.voiced * smooth(t / 0.008)
         : mix(onset.voiced, 1, smooth((t - vowelAt) / 0.01));
-      const source = (buzz + noise() * voice.breath) * voicedLevel;
+      // Rounding off the top harmonics takes the edge off the buzz.
+      const cutoff = voice.pitch * mix(14, 4, voice.soft);
+      tone += (buzz - tone) * (1 - Math.exp((-2 * Math.PI * cutoff) / rate));
+      const source = (tone + noise() * voice.breath) * voicedLevel;
 
       const glide = smooth((t - vowelAt) / 0.028);
       const morph = smooth((p - 0.25) / 0.6);
@@ -138,7 +152,7 @@
         const env = smooth(t / 0.003) * (1 - smooth((t - onset.hiss * 0.6) / (onset.hiss * 0.7)));
         sample += hissFilter(noise() * env, onset.noise, 1400) * 0.9;
       }
-      out[i] = sample * smooth(t / 0.002) * (1 - smooth((v - 0.6) / 0.4));
+      out[i] = sample * smooth(t / 0.002) * (1 - smooth((v - 0.5) / 0.5));
     }
 
     // Same loudness for every letter, with a peak ceiling.
