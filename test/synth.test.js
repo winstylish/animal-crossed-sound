@@ -27,3 +27,12 @@ test('non-letters are silent and case is ignored', () => {
   for (const x of ['1', ' ', '', 'ab', 'constructor']) assert.equal(renderLetter(x), null);
   assert.deepEqual(renderLetter('A'), renderLetter('a'));
 });
+
+test('extreme pitch and tone stay clean', () => {
+  for (const voice of Object.keys(VOICES)) {
+    for (const pitch of [-1, 1]) for (const tone of [-1, 1]) for (const letter of ALPHABET) {
+      const s = renderLetter(letter, voice, 48000, { pitch, tone });
+      assert.ok(s.every((x) => Number.isFinite(x) && Math.abs(x) <= 0.9), `${voice} ${letter}`);
+    }
+  }
+});

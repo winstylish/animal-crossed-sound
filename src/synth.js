@@ -57,6 +57,10 @@
     clover: { label: 'Clover', hint: 'sweet and friendly', pitch: 345, size: 1.22, length: 0.115, breath: 0.06, scoop: 3, lift: 2.2, fall: 2.5, soft: 0.6 },
     bramble: { label: 'Bramble', hint: 'gruff but cuddly', pitch: 185, size: 1.02, length: 0.125, breath: 0.1, scoop: 2, lift: 2.5, fall: 4, soft: 0.35 },
     fizz: { label: 'Fizz', hint: 'giggly and airy', pitch: 400, size: 1.28, length: 0.088, breath: 0.16, scoop: 1.5, lift: 4, fall: -1.5, soft: 0.55 },
+    biscuit: { label: 'Biscuit', hint: 'bouncy and cheeky', pitch: 270, size: 1.14, length: 0.1, breath: 0.05, scoop: 5, lift: 3.5, fall: 3, soft: 0.4 },
+    maple: { label: 'Maple', hint: 'calm and mellow', pitch: 235, size: 1.1, length: 0.135, breath: 0.12, scoop: 1, lift: 1.2, fall: 2, soft: 0.8 },
+    moss: { label: 'Moss', hint: 'big and sleepy', pitch: 125, size: 0.9, length: 0.14, breath: 0.14, scoop: 1.5, lift: 1.5, fall: 5, soft: 0.5 },
+    dot: { label: 'Dot', hint: 'crisp and beepy', pitch: 310, size: 1.4, length: 0.08, breath: 0, scoop: 0, lift: 0.5, fall: 0, soft: 0.1 },
   };
 
   // Small fixed pitch steps, in semitones, so words come out as little tunes.
@@ -92,11 +96,15 @@
     return c * c * (3 - 2 * c);
   };
 
-  /** Render one letter to mono samples in -1..1, or null if it isn't a-z. */
-  function renderLetter(letter, voiceId = 'clover', rate = 44100) {
+  /**
+   * Render one letter to mono samples in -1..1, or null if it isn't a-z.
+   * pitch and tone run from -1 to 1 and reshape the chosen voice.
+   */
+  function renderLetter(letter, voiceId = 'clover', rate = 44100, { pitch = 0, tone: toneShift = 0 } = {}) {
     const key = String(letter).toLowerCase();
     if (!Object.hasOwn(LETTERS, key)) return null;
-    const voice = VOICES[voiceId] || VOICES.clover;
+    const base = VOICES[voiceId] || VOICES.clover;
+    const voice = { ...base, pitch: base.pitch * 2 ** (pitch * 0.6), size: base.size * 1.25 ** toneShift };
     const [onsetId, startId, endId] = LETTERS[key];
     const onset = ONSETS[onsetId];
     const start = VOWELS[startId];
