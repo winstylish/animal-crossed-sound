@@ -8,6 +8,14 @@ test('bad or missing settings fall back to defaults', () => {
 });
 
 test('a partial change keeps the other settings', () => {
-  const current = { enabled: false, voice: 'pip', volume: 0.2, variation: 0 };
+  const current = clean({ enabled: false, voice: 'pip', volume: 0.2, keys: { a: 'fx:pop' }, apps: ['Notes'] });
   assert.deepEqual(clean({ volume: 0.9 }, current), { ...current, volume: 0.9 });
+});
+
+test('bad key sounds and apps are dropped', () => {
+  const s = clean({ keys: { a: 'fx:pop', b: 'nope', F13: 'fx:pop' }, apps: ['Notes', 'Notes', 7, ''], groups: { numbers: false } });
+  assert.deepEqual(s.keys, { a: 'fx:pop' });
+  assert.deepEqual(s.apps, ['Notes']);
+  assert.equal(s.groups.numbers, false);
+  assert.equal(s.groups.letters, true);
 });

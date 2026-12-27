@@ -1,19 +1,19 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { UiohookKey } = require('uiohook-napi');
-const { createLetterFilter } = require('../src/keys.js');
+const { createKeyFilter } = require('../src/keys.js');
 
 function setup() {
   const heard = [];
   let time = 0;
-  const filter = createLetterFilter(UiohookKey, (l) => heard.push(l), () => time);
+  const filter = createKeyFilter(UiohookKey, (l) => heard.push(l), () => time);
   return { heard, filter, wait: (ms) => { time += ms; } };
 }
 
-test('letters are heard, other keys are not', () => {
+test('typing keys are heard, others are not', () => {
   const { heard, filter } = setup();
-  for (const k of ['H', 'I', 'Space', 'Enter']) filter.down({ keycode: UiohookKey[k] });
-  assert.deepEqual(heard, ['h', 'i']);
+  for (const k of ['H', 'I', 'Space', 'Escape', 'Slash']) filter.down({ keycode: UiohookKey[k] });
+  assert.deepEqual(heard, ['h', 'i', 'Space', '/']);
 });
 
 test('holding a key makes one sound, pressing again makes another', () => {
@@ -39,4 +39,10 @@ test('a missed key-up does not mute a letter forever', () => {
   wait(5000);
   filter.down({ keycode: UiohookKey.L });
   assert.deepEqual(heard, ['l', 'l']);
+});
+
+test('shift picks the symbol, but letters stay the same', () => {
+  const { heard, filter } = setup();
+  for (const k of ['1', 'Slash', 'A']) filter.down({ keycode: UiohookKey[k], shiftKey: true });
+  assert.deepEqual(heard, ['!', '?', 'a']);
 });

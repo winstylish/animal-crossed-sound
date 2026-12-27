@@ -1,8 +1,10 @@
 const { app, BrowserWindow, Menu, Tray, globalShortcut, ipcMain, nativeImage, shell, systemPreferences } = require('electron');
 const path = require('node:path');
 const { uIOhook, UiohookKey } = require('uiohook-napi');
-const { createLetterFilter } = require('./keys.js');
+const { createActiveApp } = require('./activeapp.js');
+const { createKeyFilter } = require('./keys.js');
 const store = require('./settings.js');
+const { groupOf } = require('./sounds.js');
 const { VOICES } = require('./synth.js');
 
 const isMac = process.platform === 'darwin';
@@ -15,11 +17,13 @@ let quitting = false;
 let listening = false;
 let listenError = '';
 let permissionTimer;
+let activeApp;
+let lastApp = ''; // last app in front other than this one; kept in memory only
 
 const send = (channel, value) => {
   if (win && !win.isDestroyed()) win.webContents.send(channel, value);
 };
-const state = () => ({ settings, listening, listenError, isMac, startAtLogin: app.getLoginItemSettings().openAtLogin });
+const state = () => ({ settings, listening, listenError, isMac, lastApp, startAtLogin: app.getLoginItemSettings().openAtLogin });
 
 function update(change) {
   settings = store.clean(change, settings);
@@ -30,6 +34,19 @@ function update(change) {
   }
   drawTray();
   send('state', state());
+}
+
+function watchApps() {
+  activeApp.refresh();
+  const name = activeApp.current();
+  if (!name || BrowserWindow.getFocusedWindow() || name === lastApp) return;
+  lastApp = name;
+  if (win.isVisible()) send('state', state());
+}
+
+function isAllowedHere() {
+  if (!settings.onlyApps || BrowserWindow.getFocusedWindow()) return true;
+  return settings.apps.includes(activeApp.current());
 }
 
 function startListening() {
@@ -73,8 +90,8 @@ function drawTray() {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 460,
-    height: isMac ? 700 : 610, // Mac needs room for the permission message
+    width: 660,
+    height: isMac ? 720 : 630, // Mac needs room for the permission message
     useContentSize: true,
     resizable: false,
     maximizable: false,
@@ -133,8 +150,10 @@ if (!app.requestSingleInstanceLock()) {
     drawTray();
     createWindow();
 
-    const filter = createLetterFilter(UiohookKey, (letter) => {
-      if (settings.enabled) send('letter', letter);
+    activeApp = createActiveApp();
+    setInterval(watchApps, 700);
+    const filter = createKeyFilter(UiohookKey, (key) => {
+      if (settings.enabled && settings.groups[groupOf(key)] && isAllowedHere()) send('key', key);
     });
     uIOhook.on('keydown', filter.down);
     uIOhook.on('keyup', filter.up);
