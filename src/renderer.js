@@ -1,4 +1,4 @@
-/* global Synth, chatterkeys */
+/* global Synth, createMelody, chatterkeys */
 const $ = (id) => document.getElementById(id);
 const MAX_SOUNDS = 12; // keeps very fast typing from piling up
 
@@ -9,6 +9,7 @@ volume.connect(limiter).connect(audio.destination);
 
 const buffers = new Map();
 const playing = new Set();
+const nextPitch = createMelody();
 let settings;
 
 function bufferFor(letter, voice) {
@@ -29,7 +30,7 @@ function play(letter) {
   if (playing.size >= MAX_SOUNDS) playing.values().next().value.stop();
   const source = audio.createBufferSource();
   source.buffer = bufferFor(letter, settings.voice);
-  source.playbackRate.value = 2 ** (((Math.random() * 2 - 1) * settings.variation * 3) / 12);
+  source.playbackRate.value = nextPitch(performance.now(), settings.variation);
   source.connect(volume);
   source.onended = () => playing.delete(source);
   playing.add(source);
