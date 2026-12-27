@@ -13,6 +13,7 @@
     "dist:mac": "electron-builder --mac --publish never"
   },
   "dependencies": {
+    "koffi": "2.16.4",
     "uiohook-napi": "1.5.5"
   },
   "devDependencies": {
