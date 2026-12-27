@@ -1,0 +1,20 @@
+{
+  "name": "chatterkeys",
+  "productName": "Chatterkeys",
+  "version": "0.1.0",
+  "description": "Babbles a cute synthesized syllable for every letter you type",
+  "author": "winstylish",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "uiohook-napi": "1.5.5"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
