@@ -25,6 +25,7 @@
     <button data-page="voice" aria-pressed="true">Voice</button>
     <button data-page="keyboard" aria-pressed="false">Keys</button>
     <button data-page="apps" aria-pressed="false">Apps</button>
+    <button data-page="options" aria-pressed="false">Options</button>
   </nav>
 
   <main>
@@ -33,18 +34,23 @@
       <label class="slider">Volume <input id="volume" type="range" min="0" max="1" step="0.01"></label>
       <label class="slider">Pitch <input id="pitch" type="range" min="-1" max="1" step="0.05"></label>
       <label class="slider">Tone <input id="tone" type="range" min="-1" max="1" step="0.05"></label>
+      <label class="slider">Ending <input id="ending" type="range" min="-1" max="1" step="0.05"></label>
       <label class="slider">Pitch wobble <input id="variation" type="range" min="0" max="1" step="0.01"></label>
       <div class="row">
         <button id="hear" class="action">Hear a sample</button>
-        <button id="reset-shape" class="plain">Reset pitch and tone</button>
+        <button id="reset-shape" class="plain">Reset sliders</button>
       </div>
-      <label class="check"><input id="login" type="checkbox"> Start when I sign in</label>
-      <p class="note">Mute any time with <kbd id="shortcut"></kbd>. Each key has its own sound, so mute before typing passwords near other people or on a call. What you type is never saved or sent.</p>
+      <form id="preset-form" class="panel">
+        <input id="preset-name" maxlength="30" placeholder="Name this voice" aria-label="Name for this voice" required>
+        <button class="action">Save voice</button>
+        <select id="presets" aria-label="Saved voices"></select>
+        <button id="delete-preset" type="button" class="plain">Delete</button>
+      </form>
     </section>
 
     <section id="page-keyboard" hidden>
       <div id="board"></div>
-      <div id="editor">
+      <div id="editor" class="panel">
         <strong id="editing"></strong>
         <select id="sound" aria-label="Sound for this key"></select>
         <button id="reset-key" class="plain">Reset this key</button>
@@ -56,15 +62,36 @@
         <label class="check"><input id="group-symbols" type="checkbox"> Symbols</label>
         <label class="check"><input id="group-editing" type="checkbox"> Space, Enter, Tab, Backspace</label>
       </div>
-      <p class="note">Click a key to hear it and choose its sound.</p>
+      <div class="row">
+        <label class="check">Notes play on <select id="instrument"></select></label>
+        <label class="check">Shift notes by <select id="transpose"></select></label>
+      </div>
     </section>
 
     <section id="page-apps" hidden>
-      <label class="check"><input id="only-apps" type="checkbox"> Only make sounds in the apps listed here</label>
+      <label class="check">Make sounds in <select id="app-mode">
+        <option value="all">every app</option>
+        <option value="only">only the apps listed here</option>
+        <option value="except">every app except those listed here</option>
+      </select></label>
       <ul id="apps"></ul>
       <p id="no-apps" class="note">No apps yet. Click into the app you want, then come back here to add it.</p>
       <button id="add-app" class="action"></button>
       <p class="note">Chatterkeys checks only the name of the app in front, never window titles or contents. The list stays on this computer.</p>
+    </section>
+
+    <section id="page-options" hidden>
+      <label class="check"><input id="excited" type="checkbox"> Excited capitals <small>Letters typed with Shift sound higher and louder</small></label>
+      <label class="check"><input id="cutOff" type="checkbox"> One voice at a time <small>Each letter softly cuts off the last</small></label>
+      <label class="check"><input id="repeat" type="checkbox"> Repeat held keys <small>Holding a key keeps making its sound</small></label>
+      <label class="check"><input id="shuffle" type="checkbox"> Shuffle letters <small>Random letter sounds, so nobody can hear what you type</small></label>
+      <label class="check"><input id="login" type="checkbox"> Start when I sign in</label>
+      <div class="panel">
+        <strong>Mute shortcut</strong> <kbd id="shortcut"></kbd>
+        <button id="set-shortcut" class="plain">Change</button>
+        <span id="shortcut-error" role="alert"></span>
+      </div>
+      <p class="note">Each key has its own sound, so mute or shuffle before typing passwords near other people or on a call. Shuffle only covers letters. What you type is never saved or sent.</p>
     </section>
   </main>
   <script src="synth.js"></script>

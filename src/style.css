@@ -61,11 +61,19 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 #board button[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; }
 #board button:active, #board button.down { transform: translateY(3px); box-shadow: none; }
 
-#editor { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 14px; border-radius: 12px; background: var(--card); }
+.panel { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--card); }
 #editing { min-width: 110px; }
-select { flex: 1; padding: 7px 8px; border: 2px solid #eadfc6; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+select, #preset-name { padding: 6px 8px; border: 2px solid #eadfc6; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+
+.panel select, #preset-name { flex: 1; min-width: 0; }
+.check select { margin-left: 6px; }
+#page-options .check { margin-bottom: 12px; }
+.check small { display: block; margin-left: 24px; font-size: 13px; color: var(--soft); }
+#shortcut-error { font-size: 13px; color: #a3301c; }
+button:disabled { opacity: .5; cursor: default; }
 
 #apps { max-height: 250px; margin: 12px 0; padding: 0; overflow-y: auto; list-style: none; }
+#add-app { margin-top: 12px; }
 #apps li { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 5px 14px; border-radius: 10px; background: var(--card); }
 
 kbd { font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--ink); }
