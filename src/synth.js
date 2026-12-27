@@ -109,7 +109,7 @@
     const out = new Float32Array(Math.ceil(total * rate));
     const formants = [resonator(rate), resonator(rate), resonator(rate)];
     const widths = [90, 120, 190];
-    const gains = [0.8, 2.2, 1.6]; // strong upper formants keep vowels clear
+    const gains = [1, 0.8, 0.5];
     const hissFilter = resonator(rate);
     let phase = 0;
     let last = 0;
@@ -145,7 +145,9 @@
       let sample = 0;
       for (let k = 0; k < 3; k++) {
         const freq = mix(from[k], mix(start[k], end[k], morph), glide) * voice.size;
-        sample += formants[k](source, freq, widths[k]) * gains[k] * (k + 1);
+        // The resonator is louder at low frequencies; level it so vowels stay clear.
+        const level = 12 * Math.sin((2 * Math.PI * Math.min(freq, rate * 0.25)) / rate);
+        sample += formants[k](source, freq, widths[k]) * gains[k] * level;
       }
 
       if (onset.hiss) {
