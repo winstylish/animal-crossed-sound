@@ -1,1 +1,44 @@
-<!doctype html><meta charset="utf-8"><title>Chatterkeys</title><h1>Chatterkeys</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Chatterkeys</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div id="face" aria-hidden="true"><i></i><i></i><b></b></div>
+    <div>
+      <h1>Chatterkeys</h1>
+      <p id="status" role="status"></p>
+    </div>
+    <label class="switch"><input id="enabled" type="checkbox"><span></span><em>Make sounds</em></label>
+  </header>
+
+  <section id="permission" hidden>
+    <p>macOS needs your OK before Chatterkeys can hear typing in other apps. Turn it on under Accessibility.</p>
+    <button id="open-permission">Open Accessibility settings</button>
+  </section>
+
+  <fieldset>
+    <legend>Voice</legend>
+    <div id="voices"></div>
+  </fieldset>
+
+  <label class="slider">Volume <input id="volume" type="range" min="0" max="1" step="0.01"></label>
+  <label class="slider">Pitch wobble <input id="variation" type="range" min="0" max="1" step="0.01"></label>
+
+  <section>
+    <h2>Click a letter to hear it</h2>
+    <div id="keys"></div>
+  </section>
+
+  <footer>
+    <label><input id="login" type="checkbox"> Start when I sign in</label>
+    <p>Mute any time with <kbd id="shortcut"></kbd>. Each letter has its own sound, so mute before typing passwords near other people or on a call. What you type is never saved or sent.</p>
+  </footer>
+  <script src="synth.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
