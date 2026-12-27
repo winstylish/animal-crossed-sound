@@ -36,7 +36,9 @@ fieldset { margin: 0 0 16px; padding: 0; border: 0; }
 #voices small { color: var(--soft); font-size: 13px; }
 
 .slider { display: grid; grid-template-columns: 104px 1fr; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
-input[type=range], footer input { accent-color: var(--edge); }
+footer input { accent-color: var(--edge); }
+input[type=range] { appearance: none; height: 8px; margin: 8px 0; border-radius: 4px; background: #eadfc6; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--edge); }
 
 #keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px 6px; margin-bottom: 20px; }
 #keys button { height: 36px; border: 0; border-radius: 9px; background: var(--cap); box-shadow: 0 4px 0 var(--edge); color: var(--ink); font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
