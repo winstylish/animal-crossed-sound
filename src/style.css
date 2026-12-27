@@ -1,4 +1,4 @@
-:root { --ink: #2c2448; --soft: #6b5f80; --paper: #fff6e0; --cap: #ffd666; --edge: #e8894a; --card: #fffdf7; }
+:root { color-scheme: only light; --ink: #2c2448; --soft: #6b5f80; --paper: #fff6e0; --cap: #ffd666; --edge: #e8894a; --card: #fffdf7; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; padding: 22px 24px; background: var(--paper); color: var(--ink); font: 15px/1.4 "Segoe UI", system-ui, sans-serif; user-select: none; }

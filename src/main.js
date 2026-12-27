@@ -74,7 +74,7 @@ function drawTray() {
 function createWindow() {
   win = new BrowserWindow({
     width: 460,
-    height: 700,
+    height: isMac ? 700 : 610, // Mac needs room for the permission message
     useContentSize: true,
     resizable: false,
     maximizable: false,
